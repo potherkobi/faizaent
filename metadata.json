@@ -1,0 +1,6 @@
+{
+  "name": "Faiza Collections - Garments & Billing Management",
+  "description": "Complete Clothing & Garments Business Management System for Faiza Collections - Billing, Customer Dues & Ledger, Inventory, Accounts, Loans, WhatsApp Invoicing, and Financial Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
