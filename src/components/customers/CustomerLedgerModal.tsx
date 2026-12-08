@@ -163,7 +163,7 @@ export const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
 
   const handlePrint = () => {
     try {
-      const owner = businessProfile.ownerName || 'Faiza Collections';
+      const owner = businessProfile.ownerName || 'Faiza Enterprise';
       const printHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -259,7 +259,7 @@ export const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
   </div>
 
   <div class="footer">
-    <div>Software: ${businessProfile.appName || 'Faiza Collections'}</div>
+    <div>Software: ${businessProfile.appName || 'Faiza Enterprise'}</div>
     <div>স্বত্বাধিকারী: ${owner} • ${businessProfile.businessName}</div>
   </div>
 </body>
@@ -587,8 +587,8 @@ export const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
           </div>
 
           <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
-            <div>Software: {businessProfile.appName || 'Faiza Collections'}</div>
-            <div>{businessProfile.businessName || 'Faiza Collections'}</div>
+            <div>Software: {businessProfile.appName || 'Faiza Enterprise'}</div>
+            <div>{businessProfile.businessName || 'Faiza Enterprise'}</div>
           </div>
         </div>
 

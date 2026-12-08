@@ -263,7 +263,7 @@ const LoanManagementViewInner: React.FC = () => {
           r.notes || '',
         ]),
       ];
-      exportToCSV(`Faiza_Collections_Loans_Transactions_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+      exportToCSV(`Faiza_Enterprise_Loans_Transactions_${new Date().toISOString().slice(0, 10)}.csv`, rows);
     } else {
       const rows = [
         ['Name', 'Type', 'Phone', 'Company', 'Current Payable (BDT)', 'Current Receivable (BDT)', 'Total Borrowed', 'Total Lent'],
@@ -278,7 +278,7 @@ const LoanManagementViewInner: React.FC = () => {
           p.totalLent,
         ]),
       ];
-      exportToCSV(`Faiza_Collections_Loan_Parties_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+      exportToCSV(`Faiza_Enterprise_Loan_Parties_${new Date().toISOString().slice(0, 10)}.csv`, rows);
     }
   };
 

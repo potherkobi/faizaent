@@ -310,7 +310,7 @@ export const ReceivablesPayablesView: React.FC<ReceivablesPayablesViewProps> = (
         r.dueStatus,
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Receivables_Payables_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Receivables_Payables_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   return (

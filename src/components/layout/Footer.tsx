@@ -12,11 +12,11 @@ export const Footer: React.FC = () => {
         {/* Mobile: 1st line App Name, 2nd line copyright Business Name */}
         <div className="flex flex-col items-center sm:items-start sm:flex-row sm:gap-2">
           <span className="font-bold text-sm sm:text-xs text-slate-800 dark:text-slate-200">
-            {businessProfile.appName || 'Faiza Collections'}
+            {businessProfile.appName || 'Faiza Enterprise'}
           </span>
           <span className="hidden sm:inline text-slate-400">•</span>
           <span className="text-slate-600 dark:text-slate-400 font-medium">
-            © {currentYear} {businessProfile.businessName || 'Faiza Collections'}. {language === 'bn' ? 'সর্বস্বত্ব সংরক্ষিত।' : 'All rights reserved.'}
+            © {currentYear} {businessProfile.businessName || 'Faiza Enterprise'}. {language === 'bn' ? 'সর্বস্বত্ব সংরক্ষিত।' : 'All rights reserved.'}
           </span>
         </div>
 

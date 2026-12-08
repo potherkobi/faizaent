@@ -80,20 +80,14 @@ export function getWhatsAppInvoiceText(
   const activeItems = items.filter((i) => i.quantity > 0);
   const itemsSummary = activeItems
     .map((item: any, index) => {
-      const details = [
-        item.productCode ? `Code: ${item.productCode}` : '',
-        item.category ? `Category: ${item.category}` : '',
-        item.brand ? `Brand: ${item.brand}` : '',
-        item.condition ? `[${item.condition}]` : '',
-        item.origin ? `Origin: ${item.origin}` : '',
-        item.vehicleModel ? `Model: ${item.vehicleModel}` : '',
+      const metaParts = [
+        item.category ? `(${item.category})` : '',
+        item.vehicleModel ? `• ${item.vehicleModel}` : '',
       ]
         .filter(Boolean)
-        .join(' | ');
+        .join(' ');
 
-      return `${index + 1}. *${item.productName}* (x${item.quantity}) - Tk. ${Math.round(item.total).toLocaleString()}${
-        details ? `\n   ↳ ${details}` : ''
-      }`;
+      return `${index + 1}. *${item.productName}*${metaParts ? ` ${metaParts}` : ''} (x${item.quantity}) - Tk. ${Math.round(item.total).toLocaleString()}`;
     })
     .join('\n');
 

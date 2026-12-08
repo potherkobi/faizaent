@@ -233,7 +233,7 @@ const AuthenticatedApp: React.FC = () => {
           type="button"
           onClick={() => setIsAiAssistantOpen(true)}
           className="group flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-700 text-white shadow-xl shadow-indigo-600/35 hover:shadow-indigo-600/55 hover:scale-105 active:scale-95 transition-all border border-white/25 backdrop-blur-md"
-          title="Faiza Collections AI Business Assistant (এআই ব্যবসায়িক উপদেষ্টা)"
+          title="Faiza Enterprise AI Business Assistant (এআই ব্যবসায়িক উপদেষ্টা)"
         >
           <div className="relative">
             <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />

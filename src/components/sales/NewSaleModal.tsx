@@ -83,7 +83,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({ isOpen, onClose, onS
   const [quickDeliverQty, setQuickDeliverQty] = useState<number>(1);
   const [quickStockError, setQuickStockError] = useState<string>('');
 
-  // Manual Quantity & Selling Price Entry Modal State (Faiza Collections POS workflow)
+  // Manual Quantity & Selling Price Entry Modal State (Faiza Enterprise POS workflow)
   const [pendingProduct, setPendingProduct] = useState<Product | null>(null);
   const [entryQtyStr, setEntryQtyStr] = useState<string>('1');
   const [entryPriceStr, setEntryPriceStr] = useState<string>('');
@@ -544,7 +544,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({ isOpen, onClose, onS
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight">
-                {t('pos')} - {language === 'bn' ? 'Faiza Collections বিলিং কাউন্টার' : 'Faiza Collections Billing Counter'}
+                {t('pos')} - {language === 'bn' ? 'Faiza Enterprise বিলিং কাউন্টার' : 'Faiza Enterprise Billing Counter'}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
                 {language === 'bn'
@@ -1363,7 +1363,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({ isOpen, onClose, onS
           </div>
         )}
 
-        {/* MANUAL QUANTITY & SELLING PRICE ENTRY MODAL (Faiza Collections) */}
+        {/* MANUAL QUANTITY & SELLING PRICE ENTRY MODAL (Faiza Enterprise) */}
         {pendingProduct && (
           <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs">
             <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-amber-500/50 p-4 sm:p-5 w-full max-w-md animate-in zoom-in-95 duration-150">

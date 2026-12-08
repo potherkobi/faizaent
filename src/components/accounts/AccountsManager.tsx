@@ -97,7 +97,7 @@ export const AccountsManager: React.FC = () => {
         tx.creatorName,
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Transactions_Journal_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Transactions_Journal_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleOpenAddAccount = () => {
@@ -126,7 +126,7 @@ export const AccountsManager: React.FC = () => {
   };
 
   const handleQuickCopyAccount = (acc: Account) => {
-    const company = businessProfile.businessName || 'Faiza Collections';
+    const company = businessProfile.businessName || 'Faiza Enterprise';
     let text = '';
 
     if (acc.type === 'bank') {

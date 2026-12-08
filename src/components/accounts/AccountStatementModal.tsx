@@ -157,7 +157,7 @@ const AccountStatementModalContent: React.FC<{
         tx.creatorName || '',
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Account_Statement_${account.name.replace(/\s+/g, '_')}_${timeFilter}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Account_Statement_${account.name.replace(/\s+/g, '_')}_${timeFilter}.csv`, rows);
   };
 
   const getCleanPrintHtml = () => {
@@ -250,7 +250,7 @@ const AccountStatementModalContent: React.FC<{
   </table>
 
   <div class="footer">
-    Account Statement • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Collections'}
+    Account Statement • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Enterprise'}
   </div>
 </body>
 </html>`;

@@ -57,6 +57,7 @@ import {
   subscribeToDoc,
   syncAllToFirestore as bulkSyncFirestore,
   testFirestoreConnection,
+  checkCloudDocExists,
   subscribeToAuthStatus,
   subscribeToFirebaseErrors,
   isFirebaseConfigured,
@@ -457,20 +458,43 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Business Profile & User State
+  const migrateLegacyBrandProfile = (raw: Partial<BusinessProfile>): { profile: BusinessProfile; changed: boolean } => {
+    let changed = false;
+    const merged: BusinessProfile = {
+      ...initialBusinessProfile,
+      ...raw,
+      ownerName: raw.ownerName || initialBusinessProfile.ownerName,
+      businessName: raw.businessName || initialBusinessProfile.businessName,
+      proprietorTitle: raw.proprietorTitle || initialBusinessProfile.proprietorTitle,
+      invoiceNotes: raw.invoiceNotes || initialBusinessProfile.invoiceNotes,
+      invoiceSignatureLabel: raw.invoiceSignatureLabel || initialBusinessProfile.invoiceSignatureLabel,
+    };
+
+    if (merged.businessName === 'Faiza Collections') {
+      merged.businessName = 'Faiza Enterprise';
+      changed = true;
+    }
+    if (merged.appName === 'Faiza Collections') {
+      merged.appName = 'Faiza Enterprise';
+      changed = true;
+    }
+    if (merged.tagline && merged.tagline.includes('Clothing Collection')) {
+      merged.tagline = merged.tagline.replace('Clothing Collection', 'Clothing Enterprise');
+      changed = true;
+    }
+    if (merged.whatsappTemplate && merged.whatsappTemplate.includes('Faiza Collections')) {
+      merged.whatsappTemplate = merged.whatsappTemplate.replace(/Faiza Collections/g, 'Faiza Enterprise');
+      changed = true;
+    }
+    return { profile: merged, changed };
+  };
+
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile>(() => {
     const saved = localStorage.getItem(`${STORAGE_KEY}_profile`);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        return {
-          ...initialBusinessProfile,
-          ...parsed,
-          ownerName: parsed.ownerName || initialBusinessProfile.ownerName,
-          businessName: parsed.businessName || initialBusinessProfile.businessName,
-          proprietorTitle: parsed.proprietorTitle || initialBusinessProfile.proprietorTitle,
-          invoiceNotes: parsed.invoiceNotes || initialBusinessProfile.invoiceNotes,
-          invoiceSignatureLabel: parsed.invoiceSignatureLabel || initialBusinessProfile.invoiceSignatureLabel,
-        };
+        return migrateLegacyBrandProfile(parsed).profile;
       } catch (e) {
         return initialBusinessProfile;
       }
@@ -484,7 +508,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return parsed.map((u: User) =>
+            u.name === 'Faiza Collections (Admin)' ? { ...u, name: 'Faiza Enterprise (Admin)' } : u
+          );
         }
       } catch (e) {
         // fallback
@@ -791,6 +817,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [collectionsHydrated, setCollectionsHydrated] = useState(!isFirebaseConfigured);
   const lastReconciledSignatureRef = useRef<Record<string, string>>({});
   const systemStateClearedForActiveDataRef = useRef(false);
+  const cloudProfileCheckedRef = useRef<boolean | null>(null);
+  const autoSeedTriggeredRef = useRef(false);
 
   // Live refs so mount listeners (e.g. unsubSystemState / cache guards) always inspect latest records
   const liveOperationalRef = useRef({
@@ -892,14 +920,75 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
     };
 
-    const shouldSkipEmptyCache = (items: any[], existingLength: number, meta?: SnapshotMeta) => {
-      return Boolean(meta?.fromCache && items.length === 0 && existingLength > 0);
+    // Bootstrap check: if faizaentbd Firestore is brand new (no businessProfile doc yet),
+    // automatically seed starter/local data to Firestore without wiping local state.
+    if (isFirebaseConfigured) {
+      (async () => {
+        const exists = await checkCloudDocExists('settings', 'businessProfile');
+        if (!isMounted) return;
+        cloudProfileCheckedRef.current = exists;
+        if (exists === true) {
+          firestoreReadableRef.current = true;
+          setCloudSyncStatus((prev) => ({
+            ...prev,
+            isConnected: true,
+            error: null,
+          }));
+        } else if (exists === false && !autoSeedTriggeredRef.current) {
+          autoSeedTriggeredRef.current = true;
+          const isClean = localStorage.getItem('FC_CLEAN_SLATE_MODE') === 'true';
+          const live = liveOperationalRef.current;
+          try {
+            await bulkSyncFirestore({
+              products: isClean ? [] : live.products,
+              customers: isClean ? [] : live.customers,
+              suppliers: isClean ? [] : live.suppliers,
+              accounts: live.accounts,
+              sales: isClean ? [] : live.sales,
+              purchases: isClean ? [] : live.purchases,
+              expenses: isClean ? [] : live.expenses,
+              incomes: isClean ? [] : live.incomes,
+              stockAdjustments: isClean ? [] : live.stockAdjustments,
+              loanParties: isClean ? [] : live.loanParties,
+              loanRecords: isClean ? [] : live.loanRecords,
+              paymentRecords: isClean ? [] : live.paymentRecords,
+              businessProfile,
+              users,
+              categories,
+              brands,
+              paymentMethods,
+              expenseCategories,
+              countries,
+            });
+            cloudProfileCheckedRef.current = true;
+            firestoreReadableRef.current = true;
+            setCloudSyncStatus((prev) => ({
+              ...prev,
+              isConnected: true,
+              lastSynced: new Date().toLocaleTimeString(),
+              error: null,
+            }));
+          } catch (err) {
+            console.warn('[Firebase] Initial auto-seed notice:', err);
+          }
+        }
+      })();
+    }
+
+    const shouldSkipEmptySnapshot = (items: any[], existingLength: number, meta?: SnapshotMeta) => {
+      if (items.length > 0 || existingLength === 0) return false;
+      if (meta?.fromCache) return true;
+      const isClean = localStorage.getItem('FC_CLEAN_SLATE_MODE') === 'true';
+      if (!isClean && cloudProfileCheckedRef.current !== true) {
+        return true;
+      }
+      return false;
     };
 
     // Listen to Products in real-time
     const unsubProducts = subscribeToCollection<Product>('products', (cloudProducts, meta) => {
       if (isMounted && Array.isArray(cloudProducts)) {
-        if (shouldSkipEmptyCache(cloudProducts, liveOperationalRef.current.products.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudProducts, liveOperationalRef.current.products.length, meta)) return;
         if (cloudProducts.length > 0) {
           localStorage.removeItem('FC_CLEAN_SLATE_MODE');
         }
@@ -915,7 +1004,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       'sales',
       (cloudSales, meta) => {
         if (isMounted && Array.isArray(cloudSales)) {
-          if (shouldSkipEmptyCache(cloudSales, liveOperationalRef.current.sales.length, meta)) {
+          if (shouldSkipEmptySnapshot(cloudSales, liveOperationalRef.current.sales.length, meta)) {
             markCollectionHydrated('sales', true);
             return;
           }
@@ -941,7 +1030,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Purchases in real-time
     const unsubPurchases = subscribeToCollection<Purchase>('purchases', (cloudPurchases, meta) => {
       if (isMounted && Array.isArray(cloudPurchases)) {
-        if (shouldSkipEmptyCache(cloudPurchases, liveOperationalRef.current.purchases.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudPurchases, liveOperationalRef.current.purchases.length, meta)) return;
         const normalized = cloudPurchases.map(normalizePurchase);
         if (normalized.length > 0) {
           localStorage.removeItem('FC_CLEAN_SLATE_MODE');
@@ -963,7 +1052,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       'customers',
       (cloudCustomers, meta) => {
         if (isMounted && Array.isArray(cloudCustomers)) {
-          if (shouldSkipEmptyCache(cloudCustomers, liveOperationalRef.current.customers.length, meta)) {
+          if (shouldSkipEmptySnapshot(cloudCustomers, liveOperationalRef.current.customers.length, meta)) {
             markCollectionHydrated('customers', true);
             return;
           }
@@ -983,7 +1072,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Suppliers in real-time
     const unsubSuppliers = subscribeToCollection<Supplier>('suppliers', (cloudSuppliers, meta) => {
       if (isMounted && Array.isArray(cloudSuppliers)) {
-        if (shouldSkipEmptyCache(cloudSuppliers, liveOperationalRef.current.suppliers.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudSuppliers, liveOperationalRef.current.suppliers.length, meta)) return;
         setSuppliers(cloudSuppliers);
         try {
           localStorage.setItem(`${STORAGE_KEY}_suppliers`, JSON.stringify(cloudSuppliers));
@@ -994,7 +1083,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Accounts in real-time
     const unsubAccounts = subscribeToCollection<Account>('accounts', (cloudAccounts, meta) => {
       if (isMounted && Array.isArray(cloudAccounts)) {
-        if (shouldSkipEmptyCache(cloudAccounts, liveOperationalRef.current.accounts.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudAccounts, liveOperationalRef.current.accounts.length, meta)) return;
         const isClean = localStorage.getItem('FC_CLEAN_SLATE_MODE') === 'true';
         let targetAccounts = cloudAccounts;
         if (isClean) {
@@ -1027,7 +1116,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Expenses in real-time
     const unsubExpenses = subscribeToCollection<Expense>('expenses', (cloudExpenses, meta) => {
       if (isMounted && Array.isArray(cloudExpenses)) {
-        if (shouldSkipEmptyCache(cloudExpenses, liveOperationalRef.current.expenses.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudExpenses, liveOperationalRef.current.expenses.length, meta)) return;
         const normalized = cloudExpenses.map(normalizeExpense);
         setExpenses(normalized);
         try {
@@ -1039,7 +1128,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Loan Parties in real-time
     const unsubLoanParties = subscribeToCollection<LoanParty>('loanParties', (cloudLoanParties, meta) => {
       if (isMounted && Array.isArray(cloudLoanParties)) {
-        if (shouldSkipEmptyCache(cloudLoanParties, liveOperationalRef.current.loanParties.length, meta)) return;
+        if (shouldSkipEmptySnapshot(cloudLoanParties, liveOperationalRef.current.loanParties.length, meta)) return;
         setLoanParties(cloudLoanParties);
         try {
           localStorage.setItem(`${STORAGE_KEY}_loan_parties`, JSON.stringify(cloudLoanParties));
@@ -1052,7 +1141,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       'loanRecords',
       (cloudLoanRecords, meta) => {
         if (isMounted && Array.isArray(cloudLoanRecords)) {
-          if (shouldSkipEmptyCache(cloudLoanRecords, liveOperationalRef.current.loanRecords.length, meta)) {
+          if (shouldSkipEmptySnapshot(cloudLoanRecords, liveOperationalRef.current.loanRecords.length, meta)) {
             markCollectionHydrated('loanRecords', true);
             return;
           }
@@ -1071,7 +1160,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       'paymentRecords',
       (cloudPayments, meta) => {
         if (isMounted && Array.isArray(cloudPayments)) {
-          if (shouldSkipEmptyCache(cloudPayments, liveOperationalRef.current.paymentRecords.length, meta)) {
+          if (shouldSkipEmptySnapshot(cloudPayments, liveOperationalRef.current.paymentRecords.length, meta)) {
             markCollectionHydrated('paymentRecords', true);
             return;
           }
@@ -1107,12 +1196,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Users in real-time
     const unsubUsers = subscribeToCollection<User>('users', (cloudUsers) => {
       if (isMounted && Array.isArray(cloudUsers) && cloudUsers.length > 0) {
-        setUsers(cloudUsers);
+        const migratedUsers = cloudUsers.map((u) => {
+          if (u.name === 'Faiza Collections (Admin)') {
+            const updated = { ...u, name: 'Faiza Enterprise (Admin)' };
+            setFirestoreDoc('users', updated.id, updated).catch(() => {});
+            return updated;
+          }
+          return u;
+        });
+        setUsers(migratedUsers);
         try {
-          localStorage.setItem(`${STORAGE_KEY}_users`, JSON.stringify(cloudUsers));
+          localStorage.setItem(`${STORAGE_KEY}_users`, JSON.stringify(migratedUsers));
         } catch (e) {}
         if (currentUser) {
-          const matched = cloudUsers.find((u) => u.id === currentUser.id);
+          const matched = migratedUsers.find((u) => u.id === currentUser.id);
           if (matched) {
             setCurrentUser(matched);
           }
@@ -1123,10 +1220,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // Listen to Business Profile in real-time
     const unsubProfile = subscribeToDoc<BusinessProfile>('settings', 'businessProfile', (cloudProfile) => {
       if (isMounted && cloudProfile && cloudProfile.businessName) {
-        setBusinessProfile((prev) => ({ ...prev, ...cloudProfile }));
+        cloudProfileCheckedRef.current = true;
+        firestoreReadableRef.current = true;
+        const { profile: migratedProfile, changed } = migrateLegacyBrandProfile(cloudProfile);
+        setBusinessProfile((prev) => ({ ...prev, ...migratedProfile }));
         try {
-          localStorage.setItem(`${STORAGE_KEY}_profile`, JSON.stringify(cloudProfile));
+          localStorage.setItem(`${STORAGE_KEY}_profile`, JSON.stringify(migratedProfile));
         } catch (e) {}
+        if (changed) {
+          setFirestoreDoc('settings', 'businessProfile', migratedProfile).catch(() => {});
+        }
       }
     });
 
@@ -3425,7 +3528,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Faiza_Collections_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `Faiza_Enterprise_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };

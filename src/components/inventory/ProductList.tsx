@@ -133,7 +133,7 @@ export const ProductList: React.FC = () => {
         ];
       }),
     ];
-    exportToCSV(`Faiza_Collections_Inventory_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Inventory_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleOpenAdd = () => {

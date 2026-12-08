@@ -45,7 +45,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
   onClose,
   onOpenFullInvoice,
 }) => {
-  const { businessProfile, customers, language, t, sales, products, paymentRecords, loanRecords } = useApp();
+  const { businessProfile, customers, language, t, sales, paymentRecords, loanRecords } = useApp();
   const sale = (sales || []).find((s) => s.id === saleProp.id) || saleProp;
 
   // Resolve best initial WhatsApp number
@@ -60,7 +60,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
   const offscreenInvoiceRef = useRef<HTMLDivElement>(null);
 
   const cleanPhone = sanitizePhoneNumber(targetPhone);
-  const invoiceFileName = `Faiza_Collections_Invoice_${sale.invoiceNo}`;
+  const invoiceFileName = `Faiza_Enterprise_Invoice_${sale.invoiceNo}`;
 
   // Resilient customer matching
   const matchedCustomerObj = (customers || []).find((c) => {
@@ -588,7 +588,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
                   {businessProfile.businessName}
                 </h1>
                 <div className="text-[13px] font-bold text-black mt-0.5">
-                  {businessProfile.proprietorTitle || 'স্বত্বাধিকারী'}: {businessProfile.ownerName || 'Faiza Collections'}
+                  {businessProfile.proprietorTitle || 'স্বত্বাধিকারী'}: {businessProfile.ownerName || 'Faiza Enterprise'}
                 </div>
                 <p className="text-[11px] text-black max-w-md mt-0.5 leading-snug">
                   {businessProfile.address}
@@ -644,7 +644,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
               </span>
               <div className="font-bold text-black">{sale.vehicleInfo || 'Direct / Walk-in'}</div>
               <div className="text-black font-medium mt-0.5">
-                Sold By: {sale.sellerName || businessProfile.ownerName || 'Faiza Collections'}
+                Sold By: {sale.sellerName || businessProfile.ownerName || 'Faiza Enterprise'}
               </div>
               {sale.notes && <div className="text-black font-medium mt-0.5 italic">"{sale.notes}"</div>}
             </div>
@@ -663,16 +663,10 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-300">
               {(sale.items || []).map((it, idx) => {
-                const prod = (products || []).find((p) => p.id === it.productId);
-                const code = it.productCode || prod?.productCode;
-                const brand = it.brand || prod?.brand;
-                const origin = it.origin || prod?.countryOfOrigin;
-                const condition = it.condition || prod?.condition || 'New';
-
                 return (
                   <tr key={idx}>
-                    <td className="py-1 px-1 text-center text-black font-bold align-top">{idx + 1}</td>
-                    <td className="py-1 px-2 align-top">
+                    <td className="py-1.5 px-1 text-center text-black font-bold align-top">{idx + 1}</td>
+                    <td className="py-1.5 px-2 align-top">
                       <div className="text-black text-xs leading-tight">
                         <span className="font-extrabold">{it.productName}</span>
                         {it.category && (
@@ -686,30 +680,10 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
                           </em>
                         )}
                       </div>
-                      <div className="text-[9.5px] text-black flex flex-wrap items-center gap-1 mt-0.5 leading-tight">
-                        {code && (
-                          <span className="font-mono font-bold text-blue-800 bg-blue-50 px-1 rounded border border-blue-300">
-                            কোড: {code}
-                          </span>
-                        )}
-                        {brand && (
-                          <span className="bg-white font-semibold text-black px-1 rounded border border-black">
-                            ব্র্যান্ড: {brand}
-                          </span>
-                        )}
-                        {origin && (
-                          <span className="bg-white font-semibold text-black px-1 rounded border border-black">
-                            অরিজিন: {origin}
-                          </span>
-                        )}
-                        <span className="font-bold text-emerald-800 bg-emerald-50 px-1 rounded border border-black uppercase">
-                          [{condition}]
-                        </span>
-                      </div>
                     </td>
-                    <td className="py-1 px-2 text-center font-bold text-black align-top">{it.quantity} {it.unit || ''}</td>
-                    <td className="py-1 px-2 text-right font-mono font-medium text-black align-top">{Math.round(it.sellingPrice).toLocaleString()}</td>
-                    <td className="py-1 px-2 text-right font-mono font-bold text-black align-top">{Math.round(it.total).toLocaleString()}</td>
+                    <td className="py-1.5 px-2 text-center font-bold text-black align-top">{it.quantity} {it.unit || ''}</td>
+                    <td className="py-1.5 px-2 text-right font-mono font-medium text-black align-top">{Math.round(it.sellingPrice).toLocaleString()}</td>
+                    <td className="py-1.5 px-2 text-right font-mono font-bold text-black align-top">{Math.round(it.total).toLocaleString()}</td>
                   </tr>
                 );
               })}
@@ -878,7 +852,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
               <div className="w-44 border-b border-black pb-0.5 mb-0.5 font-bold text-black text-xs">
                 {businessProfile.ownerName
                   ? `${businessProfile.proprietorTitle || 'স্বত্বাধিকারী'}: ${businessProfile.ownerName}`
-                  : (businessProfile.invoiceSignatureLabel || `স্বত্বাধিকারী: ${businessProfile.businessName || 'Faiza Collections'}`)}
+                  : (businessProfile.invoiceSignatureLabel || `স্বত্বাধিকারী: ${businessProfile.businessName || 'Faiza Enterprise'}`)}
               </div>
               <span className="text-[10px] font-bold text-black block">
                 {businessProfile.businessName}
@@ -888,7 +862,7 @@ export const WhatsAppShareModal: React.FC<WhatsAppShareModalProps> = ({
 
           {/* Software Branding Footer */}
           <div data-pdf-avoid-break="true" className="mt-4 pt-2 border-t border-black text-center text-[9.5px] font-medium text-black">
-            <span>Software: {businessProfile.appName || 'Faiza Collections'} • {businessProfile.businessName || 'Faiza Collections'}</span>
+            <span>Software: {businessProfile.appName || 'Faiza Enterprise'} • {businessProfile.businessName || 'Faiza Enterprise'}</span>
           </div>
         </div>
       </div>

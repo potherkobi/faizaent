@@ -62,7 +62,7 @@ export const PurchasesList: React.FC<PurchasesListProps> = ({ onOpenNewPurchase 
         formatDate(p.dueDate),
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Purchases_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Purchases_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   return (

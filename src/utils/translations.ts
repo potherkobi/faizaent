@@ -3,8 +3,8 @@ export type Language = 'bn' | 'en';
 export const translations = {
   bn: {
     // Nav & System
-    appName: 'Faiza Collections',
-    businessName: 'Faiza Collections',
+    appName: 'Faiza Enterprise',
+    businessName: 'Faiza Enterprise',
     dashboard: 'ড্যাশবোর্ড',
     pos: 'নতুন বিক্রয় (POS)',
     invoices: 'ইনভয়েস তালিকা (ক্যাশ মেমো)',
@@ -188,8 +188,8 @@ export const translations = {
   },
   en: {
     // Nav & System
-    appName: 'Faiza Collections',
-    businessName: 'Faiza Collections',
+    appName: 'Faiza Enterprise',
+    businessName: 'Faiza Enterprise',
     dashboard: 'Dashboard',
     pos: 'New Sale (POS)',
     invoices: 'Invoices & Cash Memo',

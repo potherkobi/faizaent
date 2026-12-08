@@ -54,7 +54,7 @@ export const InvoiceViewModal: React.FC<InvoiceViewModalProps> = ({ sale, onClos
 };
 
 const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = ({ sale: saleProp, onClose }) => {
-  const { businessProfile, t, customers, language, sales, products, paymentRecords, loanRecords } = useApp();
+  const { businessProfile, t, customers, language, sales, paymentRecords, loanRecords } = useApp();
   const sale = (sales || []).find((s) => s.id === saleProp.id) || saleProp;
   const [printFormat, setPrintFormat] = useState<'a4' | 'thermal'>('a4');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -510,26 +510,10 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
     <tbody>
       ${(sale.items || [])
         .map((item) => {
-          const prod = (products || []).find((p) => p.id === item.productId);
-          const partCode = item.productCode || prod?.productCode;
-          const brandName = item.brand || prod?.brand;
-          const originName = item.origin || prod?.countryOfOrigin;
-          const conditionName = item.condition || prod?.condition || 'New';
-
           return `
         <tr>
           <td>
-            <div style="font-weight: bold; color: #000;">${item.productName}</div>
-            <div style="font-size: 9px; color: #000;">
-              ${[
-                partCode ? `Code: ${partCode}` : '',
-                brandName ? `Brand: ${brandName}` : '',
-                originName ? `Origin: ${originName}` : '',
-                `[${conditionName}]`,
-              ]
-                .filter(Boolean)
-                .join(' | ')}
-            </div>
+            <div style="font-weight: bold; color: #000;">${item.productName}${item.category ? ` <span style="font-weight: normal; font-style: italic;">(${item.category})</span>` : ''}${item.vehicleModel ? ` <span style="font-weight: normal; font-style: italic;">• ${item.vehicleModel}</span>` : ''}</div>
           </td>
           <td class="text-center">${item.quantity}</td>
           <td class="text-right">৳${item.sellingPrice}</td>
@@ -680,8 +664,6 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
     th { background: #0f172a; color: #fff; padding: 6px 8px; text-align: left; font-weight: 700; font-size: 10.5px; text-transform: uppercase; }
     td { border-bottom: 1px solid #cbd5e1; padding: 3.5px 7px; color: #000000; vertical-align: top; }
     .item-title-line { line-height: 1.25; color: #000000; }
-    .item-meta-tags { font-size: 9.5px; color: #000000; margin-top: 2px; line-height: 1.3; }
-    .item-meta-tags > span { display: inline-block; margin-right: 3px; margin-bottom: 1px; vertical-align: middle; }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
     .totals-area { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 10px; }
@@ -741,7 +723,7 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
     <div style="text-align: right;">
       <div class="info-label">Delivery Ref & Served By:</div>
       ${sale.vehicleInfo ? `<strong style="color: #000000;">Ref: ${sale.vehicleInfo}</strong><br>` : '<span style="color: #000000;">Direct Store Sale</span><br>'}
-      <span style="color: #000000;">Served By: ${sale.sellerName || businessProfile.ownerName || 'Faiza Collections'}</span>
+      <span style="color: #000000;">Served By: ${sale.sellerName || businessProfile.ownerName || 'Faiza Enterprise'}</span>
       ${sale.dueDate && sale.dueAmount > 0 ? `<br><strong style="color: #b91c1c;">Payment Due Date: ${new Date(sale.dueDate).toLocaleDateString('en-GB')}</strong>` : ''}
     </div>
   </div>
@@ -760,24 +742,12 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
       <tbody>
         ${(sale.items || [])
           .map((it, idx) => {
-            const prod = (products || []).find((p) => p.id === it.productId);
-            const partCode = it.productCode || prod?.productCode;
-            const brandName = it.brand || prod?.brand;
-            const originName = it.origin || prod?.countryOfOrigin;
-            const conditionName = it.condition || prod?.condition || 'New';
-
             return `
           <tr>
             <td class="text-center" style="color: #000000; font-weight: 700;">${idx + 1}</td>
             <td>
               <div class="item-title-line">
                 <strong style="font-size: 12px; font-weight: 800; color: #000000;">${it.productName}</strong>${it.category ? `<em style="font-size: 11px; color: #000000; font-style: italic; font-weight: 400; margin-left: 5px;">(${it.category})</em>` : ''}${it.vehicleModel ? `<em style="font-size: 10.5px; color: #000000; font-style: italic; font-weight: 400; margin-left: 4px;">• ${it.vehicleModel}</em>` : ''}
-              </div>
-              <div class="item-meta-tags">
-                ${partCode ? `<span style="background: #eff6ff; color: #1e40af; padding: 0px 5px; border-radius: 3px; font-weight: 700; border: 1px solid #93c5fd;">কোড: ${partCode}</span>` : ''}
-                ${brandName ? `<span style="background: #ffffff; color: #000000; padding: 0px 5px; border-radius: 3px; border: 1px solid #000000;">ব্র্যান্ড: <strong>${brandName}</strong></span>` : ''}
-                ${originName ? `<span style="background: #ffffff; color: #000000; padding: 0px 5px; border-radius: 3px; border: 1px solid #000000;">অরিজিন: <strong>${originName}</strong></span>` : ''}
-                <span style="font-weight: 700; color: ${conditionName.toLowerCase() === 'new' ? '#065f46' : '#92400e'}; background: #ffffff; padding: 0px 5px; border-radius: 3px; border: 1px solid #000000; text-transform: uppercase;">[${conditionName}]</span>
               </div>
             </td>
             <td class="text-center" style="font-weight: 700; color: #000000;">${it.quantity} ${it.unit}</td>
@@ -892,7 +862,7 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
   </div>
 
   <div class="terms-text">
-    Software: ${businessProfile.appName || 'Faiza Collections'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT (https://tikmerk.com)
+    Software: ${businessProfile.appName || 'Faiza Enterprise'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT (https://tikmerk.com)
   </div>
 </body>
 </html>`;
@@ -1214,7 +1184,7 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
                     <div className="text-black font-medium">Direct Store Sale</div>
                   )}
                   <div className="text-black font-medium mt-0.5">
-                    Served By: {sale.sellerName || businessProfile.ownerName || 'Faiza Collections'}
+                    Served By: {sale.sellerName || businessProfile.ownerName || 'Faiza Enterprise'}
                   </div>
                   {sale.dueDate && sale.dueAmount > 0 && (
                     <div className="text-rose-700 font-bold mt-0.5">
@@ -1238,16 +1208,10 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
                   </thead>
                   <tbody className="divide-y divide-slate-300">
                     {(sale.items || []).map((item, idx) => {
-                      const prod = (products || []).find((p) => p.id === item.productId);
-                      const partCode = item.productCode || prod?.productCode;
-                      const brandName = item.brand || prod?.brand;
-                      const originName = item.origin || prod?.countryOfOrigin;
-                      const conditionName = item.condition || prod?.condition || 'New';
-
                       return (
                         <tr key={idx}>
-                          <td className="py-1 px-1 text-center text-black font-bold text-[11px] align-top">{idx + 1}</td>
-                          <td className="py-1 px-2 align-top">
+                          <td className="py-1.5 px-1 text-center text-black font-bold text-[11px] align-top">{idx + 1}</td>
+                          <td className="py-1.5 px-2 align-top">
                             <div className="text-black text-[11.5px] sm:text-xs leading-tight">
                               <span className="font-extrabold">{item.productName}</span>
                               {item.category && (
@@ -1261,40 +1225,14 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
                                 </em>
                               )}
                             </div>
-                            <div className="flex items-center gap-1 flex-wrap text-[9.5px] text-black mt-0.5 leading-tight">
-                              {partCode && (
-                                <span className="px-1 py-0.2 rounded font-mono font-bold bg-blue-50 text-blue-800 border border-blue-300">
-                                  কোড: {partCode}
-                                </span>
-                              )}
-                              {brandName && (
-                                <span className="px-1 py-0.2 rounded bg-white font-semibold text-black border border-black">
-                                  ব্র্যান্ড: {brandName}
-                                </span>
-                              )}
-                              {originName && (
-                                <span className="px-1 py-0.2 rounded bg-white font-semibold text-black border border-black">
-                                  অরিজিন: {originName}
-                                </span>
-                              )}
-                              <span
-                                className={`px-1 py-0.2 rounded font-bold uppercase border border-black ${
-                                  conditionName.toLowerCase() === 'new'
-                                    ? 'bg-emerald-50 text-emerald-800'
-                                    : 'bg-amber-50 text-amber-800'
-                                }`}
-                              >
-                                [{conditionName}]
-                              </span>
-                            </div>
                           </td>
-                          <td className="py-1 px-1 text-center font-bold text-black text-[11px] whitespace-nowrap align-top">
+                          <td className="py-1.5 px-1 text-center font-bold text-black text-[11px] whitespace-nowrap align-top">
                             {item.quantity} {item.unit}
                           </td>
-                          <td className="py-1 px-2 text-right text-black font-medium text-[11px] whitespace-nowrap align-top">
+                          <td className="py-1.5 px-2 text-right text-black font-medium text-[11px] whitespace-nowrap align-top">
                             {formatBDT(item.sellingPrice)}
                           </td>
-                          <td className="py-1 px-2 text-right font-bold text-black text-[11px] whitespace-nowrap align-top">
+                          <td className="py-1.5 px-2 text-right font-bold text-black text-[11px] whitespace-nowrap align-top">
                             {formatBDT(item.total)}
                           </td>
                         </tr>
@@ -1496,7 +1434,7 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
 
               {/* Exact required credits inside printed invoice */}
               <div data-pdf-avoid-break="true" className="mt-4 pt-2 border-t border-black text-center text-[9.5px] font-medium text-black">
-                <span>Software: {businessProfile.appName || 'Faiza Collections'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT (https://tikmerk.com)</span>
+                <span>Software: {businessProfile.appName || 'Faiza Enterprise'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT (https://tikmerk.com)</span>
               </div>
             </div>
           ) : (
@@ -1537,21 +1475,17 @@ const InvoiceViewModalContent: React.FC<{ sale: Sale; onClose: () => void }> = (
                   </thead>
                   <tbody>
                     {(sale.items || []).map((item, i) => {
-                      const prod = (products || []).find((p) => p.id === item.productId);
-                      const partCode = item.productCode || prod?.productCode;
-                      const brandName = item.brand || prod?.brand;
-                      const originName = item.origin || prod?.countryOfOrigin;
-                      const conditionName = item.condition || prod?.condition || 'New';
-
                       return (
                         <tr key={i}>
                           <td className="py-1 pr-1">
-                            <div className="font-bold line-clamp-1 text-black">{item.productName}</div>
-                            <div className="text-[9px] text-black flex flex-wrap gap-1 mt-0.5">
-                              {partCode && <span className="font-bold text-blue-800">কোড: {partCode}</span>}
-                              {brandName && <span>• {brandName}</span>}
-                              {originName && <span>• {originName}</span>}
-                              <span className="font-bold">[{conditionName}]</span>
+                            <div className="font-bold text-black">
+                              {item.productName}
+                              {item.category && (
+                                <span className="font-normal italic ml-1">({item.category})</span>
+                              )}
+                              {item.vehicleModel && (
+                                <span className="font-normal italic ml-1">• {item.vehicleModel}</span>
+                              )}
                             </div>
                           </td>
                           <td className="text-center">{item.quantity}</td>

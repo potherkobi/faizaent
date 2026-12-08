@@ -198,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {businessProfile.businessName}
                 </span>
                 <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 uppercase tracking-wider hidden sm:inline-block shrink-0">
-                  Collections
+                  Enterprise
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 hidden xl:block">

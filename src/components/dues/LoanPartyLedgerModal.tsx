@@ -74,7 +74,7 @@ export const LoanPartyLedgerModal: React.FC<LoanPartyLedgerModalProps> = ({
         r.notes || '',
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Loan_Ledger_${party.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Loan_Ledger_${party.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const getEntityBadge = (type: LoanEntityType) => {

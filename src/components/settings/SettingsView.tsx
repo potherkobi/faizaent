@@ -1176,7 +1176,11 @@ export const SettingsView: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">অথেন্টিকেশন স্ট্যাটাস:</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {cloudSyncStatus.isAuthenticated ? 'অনুমোদিত (Anonymous Auth Active)' : 'সংযুক্ত হচ্ছে...'}
+                  {cloudSyncStatus.isAuthenticated
+                    ? 'অনুমোদিত (Anonymous Auth Active)'
+                    : cloudSyncStatus.error
+                    ? 'অথেন্টিকেশন প্রয়োজন (Setup Needed)'
+                    : 'সংযুক্ত হচ্ছে...'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -1199,6 +1203,12 @@ export const SettingsView: React.FC = () => {
                   : 'All sales, customer dues, and receipts write directly to Firestore and sync across all devices in real-time.'}
               </p>
             </div>
+
+            {!testResult && cloudSyncStatus.error && (
+              <div className="p-3 rounded-xl text-[11px] font-bold border bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 border-rose-300 dark:border-rose-800">
+                {cloudSyncStatus.error}
+              </div>
+            )}
 
             {testResult && (
               <div

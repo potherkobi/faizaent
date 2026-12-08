@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
         {/* Mobile & Tablet Header in Drawer */}
         <div className="xl:hidden flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
           <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white text-base">
-            <span>{businessProfile.businessName || 'Faiza Collections'}</span>
+            <span>{businessProfile.businessName || 'Faiza Enterprise'}</span>
           </div>
           <button
             onClick={onCloseMobile}

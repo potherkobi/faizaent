@@ -180,7 +180,7 @@ export const FinancialReports: React.FC = () => {
       ['Supplier Payables (Liabilities)', totalPayable],
       ['Net Equity', netBusinessEquity],
     ];
-    exportToCSV(`Faiza_Collections_Profit_Loss_Report_${dateFilter}_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Profit_Loss_Report_${dateFilter}_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const getPeriodLabel = () => {
@@ -337,7 +337,7 @@ export const FinancialReports: React.FC = () => {
   </table>
 
   <div class="footer">
-    Financial Audit Report • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Collections'}
+    Financial Audit Report • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Enterprise'}
   </div>
 </body>
 </html>`;
@@ -783,7 +783,7 @@ export const FinancialReports: React.FC = () => {
         onClose={() => setIsExportModalOpen(false)}
         title={language === 'bn' ? `আর্থিক লাভ-ক্ষতির পূর্ণাঙ্গ রিপোর্ট (${dateFilter})` : `Financial Profit & Loss Statement (${dateFilter})`}
         subtitle={`${businessProfile.businessName} • ${formatDate(new Date().toISOString())}`}
-        defaultFilename={`Faiza_Collections_Financial_Report_${dateFilter}_${new Date().toISOString().slice(0, 10)}`}
+        defaultFilename={`Faiza_Enterprise_Financial_Report_${dateFilter}_${new Date().toISOString().slice(0, 10)}`}
         targetElementRef={reportContainerRef}
         onExportCSV={handleExportCSV}
         getPrintHtml={getPrintHtml}

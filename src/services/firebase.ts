@@ -7,6 +7,7 @@ import {
   deleteDoc,
   onSnapshot,
   getDocs,
+  getDoc,
 } from 'firebase/firestore';
 import {
   getAuth,
@@ -16,17 +17,17 @@ import {
 } from 'firebase/auth';
 
 export const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyCWbzLHkl_svBzE1oge3pP3A0pne92JSTg',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'faizaentbd.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'faizaentbd',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'faizaentbd.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '902800968048',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:902800968048:web:eb36cd962d2550e414e7b5',
 };
 
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-// Complete copy-pasteable Firestore Security Rules for Faiza Collections
+// Complete copy-pasteable Firestore Security Rules for Faiza Enterprise
 export const firestoreRulesContent = `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -52,6 +53,7 @@ service cloud.firestore {
     match /auditLogs/{id} { allow read, write: if request.auth != null; }
     match /users/{id} { allow read, write: if request.auth != null; }
     match /settings/{id} { allow read, write: if request.auth != null; }
+    match /resetArchives/{id} { allow read, write: if request.auth != null; }
     match /_connection_test/{id} { allow read, write: if true; }
   }
 }`;
@@ -77,6 +79,7 @@ export const auth = authInstance as ReturnType<typeof getAuth>;
 // Authentication state & helper
 let currentFirebaseUser: FirebaseUser | null = null;
 let authPromise: Promise<FirebaseUser | null> | null = null;
+let lastAuthError: string | null = null;
 const authListeners: Array<(user: FirebaseUser | null, error?: string) => void> = [];
 const errorListeners: Array<(errorMsg: string) => void> = [];
 
@@ -120,6 +123,7 @@ export async function ensureFirebaseAuth(): Promise<FirebaseUser | null> {
       const unsub = onAuthStateChanged(authInstance!, async (user) => {
         if (user) {
           currentFirebaseUser = user;
+          lastAuthError = null;
           authListeners.forEach((cb) => cb(user));
           unsub();
           resolve(user);
@@ -127,12 +131,24 @@ export async function ensureFirebaseAuth(): Promise<FirebaseUser | null> {
           try {
             const cred = await signInAnonymously(authInstance!);
             currentFirebaseUser = cred.user;
+            lastAuthError = null;
             authListeners.forEach((cb) => cb(cred.user));
             unsub();
             resolve(cred.user);
           } catch (err: any) {
             console.warn('[Firebase Auth] Anonymous sign-in notice:', err.message);
-            authListeners.forEach((cb) => cb(null, err.message));
+            const code = err?.code || '';
+            let friendlyAuthErr = err.message || 'Anonymous auth failed';
+            if (
+              code === 'auth/operation-not-allowed' ||
+              code === 'auth/admin-restricted-operation' ||
+              code === 'auth/configuration-not-found'
+            ) {
+              friendlyAuthErr =
+                `Firebase Console (${firebaseConfig.projectId}) -> Authentication -> Sign-in method থেকে Anonymous Auth এনাবল (Enable) করা নেই।`;
+            }
+            lastAuthError = friendlyAuthErr;
+            authListeners.forEach((cb) => cb(null, friendlyAuthErr));
             authPromise = null;
             unsub();
             resolve(null);
@@ -141,7 +157,8 @@ export async function ensureFirebaseAuth(): Promise<FirebaseUser | null> {
       });
     } catch (e: any) {
       console.warn('[Firebase Auth] Init error:', e);
-      authListeners.forEach((cb) => cb(null, e.message));
+      lastAuthError = e.message || 'Auth init error';
+      authListeners.forEach((cb) => cb(null, lastAuthError || e.message));
       authPromise = null;
       resolve(null);
     }
@@ -313,6 +330,20 @@ export function subscribeToDoc<T>(
   };
 }
 
+// Check whether a specific document exists in Firestore (returns null on error/offline)
+export async function checkCloudDocExists(collectionName: string, docId: string): Promise<boolean | null> {
+  if (!isFirebaseConfigured || !dbInstance) return null;
+  try {
+    await ensureFirebaseAuth();
+    const docRef = doc(dbInstance, collectionName, String(docId));
+    const snap = await getDoc(docRef);
+    return snap.exists();
+  } catch (err) {
+    console.warn(`[Firebase] checkCloudDocExists(${collectionName}/${docId}) failed:`, err);
+    return null;
+  }
+}
+
 // Test Firestore Connection and permissions
 export async function testFirestoreConnection(): Promise<{
   success: boolean;
@@ -336,9 +367,21 @@ export async function testFirestoreConnection(): Promise<{
       origin: typeof window !== 'undefined' ? window.location.origin : 'server',
       authUser: user ? user.uid : 'anonymous_none',
     });
+
+    // Also verify read/write permission on actual app collection (not just _connection_test)
+    await getDoc(doc(dbInstance, 'settings', 'businessProfile'));
+
+    if (!user && lastAuthError) {
+      return {
+        success: false,
+        message: lastAuthError,
+        isAuth: false,
+      };
+    }
+
     return {
       success: true,
-      message: 'ফায়ারবেস ডাটাবেজের সাথে সফলভাবে সংযোগ স্থাপিত হয়েছে এবং রিয়েলটাইম রিড/রাইট সক্রিয়!',
+      message: `ফায়ারবেস ডাটাবেজ (${firebaseConfig.projectId}) এর সাথে সফলভাবে সংযোগ স্থাপিত হয়েছে এবং রিয়েলটাইম রিড/রাইট সক্রিয়!`,
       isAuth: !!user,
       userUid: user?.uid,
     };
@@ -346,8 +389,11 @@ export async function testFirestoreConnection(): Promise<{
     console.error('[Firebase] Connection test error:', err);
     let msg = err.message || 'Unknown error';
     if (err.code === 'permission-denied' || msg.includes('permission')) {
-      msg =
-        'অনুমতি পাওয়া যায়নি (Permission Denied)। অনুগ্রহ করে Settings -> Firebase কার্ড থেকে Rules কপি করে Firebase Console -> Firestore Database -> Rules-এ পেস্ট করে Publish করুন এবং Authentication -> Sign-in method এ Anonymous এনাবল আছে কিনা নিশ্চিত করুন।';
+      msg = lastAuthError
+        ? `${lastAuthError} এবং Settings -> Firebase কার্ড থেকে Rules কপি করে Firebase Console-এ Publish করুন।`
+        : `অনুমতি পাওয়া যায়নি (Permission Denied)। অনুগ্রহ করে Settings -> Firebase কার্ড থেকে Rules কপি করে Firebase Console (${firebaseConfig.projectId}) -> Firestore Database -> Rules-এ পেস্ট করে Publish করুন এবং Authentication -> Sign-in method এ Anonymous এনাবল আছে কিনা নিশ্চিত করুন।`;
+    } else if (lastAuthError && !currentFirebaseUser) {
+      msg = lastAuthError;
     }
     return {
       success: false,

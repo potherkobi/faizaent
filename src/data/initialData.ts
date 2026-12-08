@@ -19,9 +19,9 @@ import {
 } from '../types';
 
 export const initialBusinessProfile: BusinessProfile = {
-  businessName: 'Faiza Collections',
-  appName: 'Faiza Collections',
-  tagline: 'Quality Garments & Clothing Collection • Billing & Accounts',
+  businessName: 'Faiza Enterprise',
+  appName: 'Faiza Enterprise',
+  tagline: 'Quality Garments & Clothing Enterprise • Billing & Accounts',
   logoUrl: '', // Fallback to SVG badge in UI if empty
   signatureUrl: '', // Clean signature
   phone: '01711-223344',
@@ -39,7 +39,7 @@ export const initialBusinessProfile: BusinessProfile = {
   nextPurchaseNumber: 101,
   defaultDueDays: 15,
   currency: '৳',
-  whatsappTemplate: 'Hello {customer_name}, here is your invoice #{invoice_no} for {amount}. Thank you for shopping with Faiza Collections.',
+  whatsappTemplate: 'Hello {customer_name}, here is your invoice #{invoice_no} for {amount}. Thank you for shopping with Faiza Enterprise.',
   invoiceNotes: 'Sold garments can be exchanged within 7 days with original cash memo & tag intact. (বিক্রিত কাপড় অক্ষত অবস্থায় ক্যাশ মেমোসহ ৭ দিনের মধ্যে পরিবর্তনযোগ্য।)',
   invoiceSignatureLabel: 'স্বত্বাধিকারী / Authorized Signature',
   showSignatureOnInvoice: true,
@@ -49,7 +49,7 @@ export const initialBusinessProfile: BusinessProfile = {
 export const initialUsers: User[] = [
   {
     id: 'user-1',
-    name: 'Faiza Collections (Admin)',
+    name: 'Faiza Enterprise (Admin)',
     username: 'admin',
     password: '123',
     phone: '01711223344',

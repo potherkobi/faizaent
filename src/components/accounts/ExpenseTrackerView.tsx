@@ -132,7 +132,7 @@ export const ExpenseTrackerView: React.FC = () => {
         e.description,
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Expenses_Report_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Expenses_Report_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleOpenAddExpense = () => {
@@ -236,7 +236,7 @@ export const ExpenseTrackerView: React.FC = () => {
   </table>
 
   <div class="footer">
-    Expenses Audit Report • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Collections'}
+    Expenses Audit Report • ${businessProfile.businessName} • Generated via ${businessProfile.appName || 'Faiza Enterprise'}
   </div>
 </body>
 </html>`;
@@ -670,7 +670,7 @@ export const ExpenseTrackerView: React.FC = () => {
         onClose={() => setIsExportModalOpen(false)}
         title={language === 'bn' ? `দোকানের খরচ স্টেটমেন্ট (${timeFilter === 'TODAY' ? 'আজকের' : timeFilter === 'THIS_MONTH' ? 'চলতি মাসের' : 'সকল'})` : `Business Expenses Report (${timeFilter})`}
         subtitle={`${businessProfile.businessName} • ${formatDate(new Date().toISOString())}`}
-        defaultFilename={`Faiza_Collections_Expenses_Report_${timeFilter}_${new Date().toISOString().slice(0, 10)}`}
+        defaultFilename={`Faiza_Enterprise_Expenses_Report_${timeFilter}_${new Date().toISOString().slice(0, 10)}`}
         targetElementRef={expenseContainerRef}
         onExportCSV={handleExportCSV}
         getPrintHtml={getPrintHtml}

@@ -144,7 +144,7 @@ export const SalesList: React.FC<SalesListProps> = ({ onOpenNewSale }) => {
         s.sellerName || '',
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Sales_Invoices_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Sales_Invoices_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleSendWhatsApp = (sale: Sale) => {

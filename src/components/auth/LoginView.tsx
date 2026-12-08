@@ -190,7 +190,7 @@ export const LoginView: React.FC = () => {
 
         {/* Footer info */}
         <div className="mt-8 text-center text-xs text-slate-500">
-          Software: {businessProfile.appName || 'Faiza Collections'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT
+          Software: {businessProfile.appName || 'Faiza Enterprise'} • Developed by Md. Ibrahim Hossain • Powered by TIKMERK IT
         </div>
       </div>
     </div>

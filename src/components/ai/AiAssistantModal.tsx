@@ -52,7 +52,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     {
       id: 'welcome-1',
       sender: 'ai',
-      text: `👋 **আসসালামু আলাইকুম!** আমি **Faiza Collections AI**—আপনার গার্মেন্টস ও কাপড়ের ব্যবসার স্মার্ট এআই সহকারী ও ফাইন্যান্সিয়াল অ্যানালিস্ট।\n\nদোকানের আজকের সেল, বাকি টাকার খতিয়ান, স্টকের মালামাল বা ব্যবসা বৃদ্ধির ফাইন্যান্সিয়াল পরামর্শ সম্পর্কে যেকোনো কিছু আমাকে সরাসরি বাংলায় জিজ্ঞেস করতে পারেন। নিচে দেওয়া সাজেস্টেড প্রশ্নে ক্লিক করতে পারেন অথবা আপনার প্রশ্নটি লিখুন।`,
+      text: `👋 **আসসালামু আলাইকুম!** আমি **Faiza Enterprise AI**—আপনার গার্মেন্টস ও কাপড়ের ব্যবসার স্মার্ট এআই সহকারী ও ফাইন্যান্সিয়াল অ্যানালিস্ট।\n\nদোকানের আজকের সেল, বাকি টাকার খতিয়ান, স্টকের মালামাল বা ব্যবসা বৃদ্ধির ফাইন্যান্সিয়াল পরামর্শ সম্পর্কে যেকোনো কিছু আমাকে সরাসরি বাংলায় জিজ্ঞেস করতে পারেন। নিচে দেওয়া সাজেস্টেড প্রশ্নে ক্লিক করতে পারেন অথবা আপনার প্রশ্নটি লিখুন।`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -125,8 +125,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     const outOfStock = products.filter((p) => p.currentStock === 0);
 
     return {
-      storeName: businessProfile.businessName || 'Faiza Collections',
-      proprietorName: businessProfile.ownerName || 'Faiza Collections',
+      storeName: businessProfile.businessName || 'Faiza Enterprise',
+      proprietorName: businessProfile.ownerName || 'Faiza Enterprise',
       todayDate: todayStr,
       todaySummary: {
         totalSales: todaySalesTotal,
@@ -306,7 +306,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="font-black text-sm tracking-tight text-white flex items-center gap-1">
-                  <span>Faiza Collections AI</span>
+                  <span>Faiza Enterprise AI</span>
                 </h3>
                 <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30">
                   Live

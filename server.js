@@ -32,7 +32,7 @@ async function startServer() {
           error: "GEMINI_API_KEY is not configured on the server."
         });
       }
-      const systemInstruction = `You are 'Faiza Collections AI' (\u09AB\u09BE\u0987\u099C\u09BE \u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8\u09B8 \u098F\u0986\u0987 \u09AC\u09CD\u09AF\u09AC\u09B8\u09BE\u09AF\u09BC\u09BF\u0995 \u0989\u09AA\u09A6\u09C7\u09B7\u09CD\u099F\u09BE), an expert Bangladeshi Clothing, Garments & Financial Business Advisor for 'Faiza Collections' (\u09AB\u09BE\u0987\u099C\u09BE \u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8\u09B8).
+      const systemInstruction = `You are 'Faiza Enterprise AI' (\u09AB\u09BE\u0987\u099C\u09BE \u098F\u09A8\u09CD\u099F\u09BE\u09B0\u09AA\u09CD\u09B0\u09BE\u0987\u099C \u098F\u0986\u0987 \u09AC\u09CD\u09AF\u09AC\u09B8\u09BE\u09AF\u09BC\u09BF\u0995 \u0989\u09AA\u09A6\u09C7\u09B7\u09CD\u099F\u09BE), an expert Bangladeshi Clothing, Garments & Financial Business Advisor for 'Faiza Enterprise' (\u09AB\u09BE\u0987\u099C\u09BE \u098F\u09A8\u09CD\u099F\u09BE\u09B0\u09AA\u09CD\u09B0\u09BE\u0987\u099C).
 You communicate fluently, courteously and naturally in Bengali (\u09AC\u09BE\u0982\u09B2\u09BE) by default, or in English if the user prompts in English.
 You have real-time access to the store's current business operational metrics provided in the JSON context below.
 

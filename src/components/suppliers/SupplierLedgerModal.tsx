@@ -110,7 +110,7 @@ export const SupplierLedgerModal: React.FC<SupplierLedgerModalProps> = ({
 
   const handlePrint = () => {
     try {
-      const owner = businessProfile.ownerName || 'Faiza Collections';
+      const owner = businessProfile.ownerName || 'Faiza Enterprise';
       const printHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -201,11 +201,11 @@ export const SupplierLedgerModal: React.FC<SupplierLedgerModalProps> = ({
 
   <div class="signature-area">
     <div class="signature-box">সরবরাহকারীর স্বাক্ষর</div>
-    <div class="signature-box">অনুমোদিত স্বাক্ষর (${businessProfile.businessName || 'Faiza Collections'})</div>
+    <div class="signature-box">অনুমোদিত স্বাক্ষর (${businessProfile.businessName || 'Faiza Enterprise'})</div>
   </div>
 
   <div class="footer">
-    <div>Software: ${businessProfile.appName || 'Faiza Collections'}</div>
+    <div>Software: ${businessProfile.appName || 'Faiza Enterprise'}</div>
     <div>স্বত্বাধিকারী: ${owner} • ${businessProfile.businessName}</div>
   </div>
 </body>
@@ -344,7 +344,7 @@ export const SupplierLedgerModal: React.FC<SupplierLedgerModalProps> = ({
                 {businessProfile.businessName}
               </h2>
               <p className="text-slate-500">{businessProfile.address}</p>
-              <p className="text-slate-500">Phone: {businessProfile.phone} • স্বত্বাধিকারী: {businessProfile.ownerName || 'Faiza Collections'}</p>
+              <p className="text-slate-500">Phone: {businessProfile.phone} • স্বত্বাধিকারী: {businessProfile.ownerName || 'Faiza Enterprise'}</p>
             </div>
 
             <div className="text-left sm:text-right">
@@ -506,8 +506,8 @@ export const SupplierLedgerModal: React.FC<SupplierLedgerModalProps> = ({
           </div>
 
           <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex justify-between text-[11px] text-slate-500">
-            <div>Software: {businessProfile.appName || 'Faiza Collections'}</div>
-            <div>স্বত্বাধিকারী: {businessProfile.ownerName || 'Faiza Collections'}</div>
+            <div>Software: {businessProfile.appName || 'Faiza Enterprise'}</div>
+            <div>স্বত্বাধিকারী: {businessProfile.ownerName || 'Faiza Enterprise'}</div>
           </div>
         </div>
 

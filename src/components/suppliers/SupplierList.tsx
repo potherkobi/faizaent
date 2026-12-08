@@ -125,7 +125,7 @@ export const SupplierList: React.FC = () => {
         s.currentPayable,
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Suppliers_Ledger_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Suppliers_Ledger_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleCreateSupplier = (e: React.FormEvent) => {

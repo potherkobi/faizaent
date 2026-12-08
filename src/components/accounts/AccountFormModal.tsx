@@ -282,7 +282,7 @@ export const AccountFormModal: React.FC<AccountFormModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder={language === 'bn' ? 'যেমন: ফাইজা কালেকশনস / স্বত্বাধিকারী' : 'e.g. Faiza Collections / Owner'}
+                  placeholder={language === 'bn' ? 'যেমন: ফাইজা এন্টারপ্রাইজ / স্বত্বাধিকারী' : 'e.g. Faiza Enterprise / Owner'}
                   value={accName}
                   onChange={(e) => setAccName(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:ring-2 focus:ring-blue-500 outline-hidden"

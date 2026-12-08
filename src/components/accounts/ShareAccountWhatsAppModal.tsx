@@ -23,7 +23,7 @@ export const ShareAccountWhatsAppModal: React.FC<ShareAccountWhatsAppModalProps>
 
   // Generate formatted text message based on account type
   const generateMessage = (): string => {
-    const company = businessProfile.businessName || 'Faiza Collections';
+    const company = businessProfile.businessName || 'Faiza Enterprise';
     const companyPhone = businessProfile.whatsappNumber || businessProfile.phone || '';
 
     if (account.type === 'bank') {

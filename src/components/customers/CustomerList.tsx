@@ -99,7 +99,7 @@ export const CustomerList: React.FC = () => {
         c.currentDue,
       ]),
     ];
-    exportToCSV(`Faiza_Collections_Customers_Ledger_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    exportToCSV(`Faiza_Enterprise_Customers_Ledger_${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const handleCreateCustomer = (e: React.FormEvent) => {
